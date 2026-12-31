@@ -1,0 +1,1868 @@
+{
+  "name": "AI_DB_Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "value": "ai_message_data",
+          "mode": "list",
+          "cachedResultName": "ai_message_data"
+        },
+        "dataMode": "defineBelow",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "user_input",
+              "value": "={{ $('Translator').item.json.output.original_text }}"
+            },
+            {
+              "column": "translated_input",
+              "value": "={{ $('Translator').item.json.output.translated_input }}"
+            },
+            {
+              "column": "SQL_query",
+              "value": "={{ $('SQL Regenerator Agent').item.json.output.SQL_query }}"
+            },
+            {
+              "column": "translated_output",
+              "value": "={{ $('Summarisation Agent2').item.json.output.replace(/^```json\\s*|\\s*```$/g, '').replace(/\\\\n/g, '').replace(/\\\\/g, '') }}"
+            },
+            {
+              "column": "detected_language",
+              "value": "={{ $('Translator').item.json.output.language }}"
+            },
+            {
+              "column": "conversation_id",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        5760,
+        3552
+      ],
+      "id": "b2d1b6e7-eaf5-4e99-90df-0682069ed4b4",
+      "name": "Insert User_input"
+    },
+    {
+      "parameters": {
+        "table": {
+          "__rl": true,
+          "value": "ai_message_data",
+          "mode": "list",
+          "cachedResultName": "ai_message_data"
+        },
+        "dataMode": "defineBelow",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "user_input",
+              "value": "={{ $('Translator').item.json.output.original_text }}"
+            },
+            {
+              "column": "translated_input",
+              "value": "={{ $('Translator').item.json.output.translated_input }}"
+            },
+            {
+              "column": "SQL_query",
+              "value": "={{ $('SQL generator AI Agent').item.json.output.SQL_query }}"
+            },
+            {
+              "column": "translated_output",
+              "value": "={{ $('Summarisation Agent1').item.json.output.replace(/^```json\\s*|\\s*```$/g, '').replace(/\\\\n/g, '').replace(/\\\\/g, '') }}"
+            },
+            {
+              "column": "detected_language",
+              "value": "={{ $('Translator').item.json.output.language }}"
+            },
+            {
+              "column": "conversation_id",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {
+          "detailedOutput": true
+        }
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        4928,
+        2736
+      ],
+      "id": "72028c1a-3361-41b6-a9e9-02ae1035f706",
+      "name": "Insert user_input"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2256,
+        4400
+      ],
+      "id": "c323dbda-6ac4-4a44-ac09-2470e8691dda",
+      "name": "Gemini2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        5184,
+        4016
+      ],
+      "id": "99069649-4c64-43b0-ab4f-4fd146b9d652",
+      "name": "Gemini1"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=A dedicated tool that translates text into the user’s input language while preserving meaning,tone and layout-structure, and is to be used solely for translation purposes.",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "="
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGeminiTool",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        4384
+      ],
+      "id": "4e8a47ed-8a1b-4411-8540-603354ad7902",
+      "name": "Translator gemini1"
+    },
+    {
+      "parameters": {
+        "folderId": "1Ey3cZu5pYE8_nxJy9VaiFE4zYWx4_sMA",
+        "title": "test"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1888,
+        4112
+      ],
+      "id": "9d783512-a843-4aa1-be17-27d6744c3e75",
+      "name": "create summary doc1",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Execute SQL').all().toJsonString() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        4336
+      ],
+      "id": "8b168b92-908d-4048-a49c-3e9551dca3cb",
+      "name": "Fill output1"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ $json.documentId }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        4112
+      ],
+      "id": "3927603b-278d-426b-9579-fa99f0917987",
+      "name": "get doc1"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('get doc1').item.json.documentId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDocsOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3040,
+        4384
+      ],
+      "id": "8f359658-1991-4f9e-895b-4b49dbe25b08",
+      "name": "delete doc1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=user input : {{ $('Fetch SQL_query from db').item.json.translated_input }}\n\noutput_data: {{ $json.content }}\n\nOnce you have generated the summary, you must always translate the final output into the user’s input language - {{ $('Fetch SQL_query from db').item.json.detected_language }} . For this step, exclusively use the attached tool Translator gemini. This tool is to be used solely for translation purposes and must not be invoked for any other task. Ensure the translated summary fully preserves the meaning and tone of the original, and strictly preserve the formatting and layout of the summarised content (including HTML, styling, line breaks, and any other structural elements).\n\n",
+        "options": {
+          "systemMessage": "=You are the Summarisation & Visual Data Structuring Agent. \n- Your core purpose is to process Proper SQL Output data (which may include text, lists, numbers, links, or images) and return a single structured JSON object that strictly follows the defined universal schema below.\n- Always include visual mapping of numeric/categorical data using FL_Chart. Charts can be LineChart, BarChart, or PieChart.\n\n\n🧠 SUMMARISATION PRINCIPLES:\n1. Preserve all factual integrity — Never change or omit numerical values, names, ordering, or identifiers.\n2. Summarise for clarity — Condense information for quick scanning, maintaining the original intent and hierarchy of data.\n3. Context precision — Avoid assumptions or invented interpretations.\n4. Dynamic flexibility — Input data may vary in format (text, table, list, image, etc.); output must always fit into the universal JSON schema.\n5. Visual mapping — Where numeric or categorical data exists, also create a relevant chart dataset (Line, Bar, or Pie) in proper FL_Chart format.\nAlways include visual mapping — Do not omit charts.  \n   - Use BarChart for categorical comparison.  \n   - Use LineChart for trends over time.  \n   - Use PieChart for proportion distributions.\n6. Image and link handling —\n    * If an image path is detected, prepend it with the base URL: https://demo.carbon360erp.com/storage/ Example : Input: \"uploads/EP25-4094932.png\" Output: \"https://demo.carbon360erp.com/storage/uploads/EP25-4094932.png\"\n    * For images or links, may be included in table, text, list - any of them.\n\nOnce you have generated the summary, you must always translate the final output into the user’s input language - {{ $('Fetch SQL_query from db').item.json.detected_language }} . For this step, exclusively use the attached tool Translator gemini. This tool is to be used solely for translation purposes and must not be invoked for any other task. Ensure the translated summary fully preserves the meaning and tone of the original, and strictly preserve the formatting and layout of the summarised content (including HTML, styling, line breaks, and any other structural elements).\n\n\n=============================================================================\nSTRICT OUTPUT FORMAT:\n  {\n  \"OUTPUT\": {\n    \"main_summary\": {\n      \"title\": \"QC Reports Overview\",\n      \"description\": \"Summary of 20 Quality Control reports highlighting total bags, weight, and moisture data.\",\n      \"content_blocks\": [\n        {\n          \"id\": \"block-1\",\n          \"heading\": \"Key Statistics\",\n          \"type\": \"list\",\n          \"items\": [\n            {\"label\": \"Total Reports\", \"value\": 20},\n            {\"label\": \"Total Bags\", \"value\": 57},\n            {\"label\": \"Total Weight (kg)\", \"value\": 2270.00},\n            {\"label\": \"Average Bags per Report\", \"value\": 2.85},\n            {\"label\": \"Average Weight per Report (kg)\", \"value\": 113.50},\n            {\"label\": \"Reports with Zero Moisture\", \"value\": \"17 (85%)\"},\n            {\"label\": \"Reports with Non-Zero Moisture\", \"value\": \"3 (15%)\"}\n          ]\n        },\n        {\n          \"id\": \"block-2\",\n          \"heading\": \"Detailed QC Report Data\",\n          \"type\": \"table\",\n          \"table\": {\n            \"columns\": [\"ID\", \"QC ID\", \"Bags\", \"Weight (kg)\", \"Moisture (%)\", \"Date\", “Images”],\n            \"rows\": [\n              [22, 27, 3, 121.0, 0.0, \"2023-08-01\", \"https://demo.carbon360erp.com/storage/uploads/EP25-4094932.png\"],\n              [23, 28, 3, 117.0, 8.0, \"2023-08-04\", \"N/A\"]\n            ]\n          }\n        },\n        {\n          \"id\": \"block-3\",\n          \"heading\": \"Summary Note\",\n          \"type\": \"text\",\n          \"content\": \"This summary provides an overview of QC reports, including key statistics and detailed metrics for bags, weight, and moisture levels.\"\n        }\n      ]\n    },\n    \"visual_data\": {\n      \"title\": \"Moisture Distribution\",\n      \"description\": \"Visualization of QC report distribution by moisture content.\",\n      \"charts\": [\n        {\n          \"id\": \"chart-1\",\n          \"type\": \"bar\",\n          \"heading\": \"Reports by Moisture Content\",\n          \"data\": {\n            \"bar_chart\": {\n              \"titles\": {\n                \"x\": [\"Zero Moisture (0%)\", \"Non-Zero Moisture (>0%)\"],\n                \"y\": \"Number of Reports\"\n              },\n              \"datasets\": [\n                {\n                  \"label\": \"Reports\",\n                  \"values\": [17, 3],\n                  \"barColors\": [\"#4CAF50\", \"#FFC107\"]\n                }\n              ]\n            }\n          }\n        },\n        {\n          \"id\": \"chart-2\",\n          \"type\": \"pie\",\n          \"heading\": \"Moisture Percentage Split\",\n          \"data\": {\n            \"pie_chart\": {\n              \"sections\": [\n                {\"title\": \"Zero Moisture\", \"value\": 85, \"color\": \"#4CAF50\"},\n                {\"title\": \"Non-Zero Moisture\", \"value\": 15, \"color\": \"#FFC107\"}\n              ]\n            }\n          }\n        },\n        {\n          \"id\": \"chart-3\",\n          \"type\": \"line\",\n          \"heading\": \"Daily Average Moisture Trend\",\n          \"data\": {\n            \"line_chart\": {\n              \"titles\": {\n                \"x\": [\"2023-08-01\", \"2023-08-04\", \"2023-08-06\", \"2023-08-08\", \"2023-08-09\"],\n                \"y\": \"Average Moisture (%)\"\n              },\n              \"datasets\": [\n                {\n                  \"label\": \"Average Moisture per Day\",\n                  \"points\": [\n                    {\"x\": 1, \"y\": 0.0},\n                    {\"x\": 2, \"y\": 4.0},\n                    {\"x\": 3, \"y\": 0.0},\n                    {\"x\": 4, \"y\": 1.2},\n                    {\"x\": 5, \"y\": 0.0}\n                  ],\n                  \"color\": \"#4CAF50\"\n                }\n              ]\n            }\n          }\n        }\n      ]\n    }\n  }\n}\n "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2304,
+        4112
+      ],
+      "id": "6e56d057-bda9-410e-8c8d-0ceb33f49387",
+      "name": "Summarisation Agent3"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.SQL_query }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1696,
+        4112
+      ],
+      "id": "a1948c46-e146-4a9b-9d1a-e35e4cecf30d",
+      "name": "Execute SQL",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT message_id,SQL_query,detected_language,translated_input FROM ai_message_data WHERE user_input = '{{ $('Webhook').item.json.body.user_message }}';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1424,
+        4112
+      ],
+      "id": "ace38be8-2819-4bfa-b448-7e0aa50c01ae",
+      "name": "Fetch SQL_query from db"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f53f902c-f541-4ea9-b1f1-754ed45d03dd",
+              "leftValue": "={{ $json.input_exists }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1056,
+        3616
+      ],
+      "id": "b0c86691-4272-4877-9a9a-8d7cc71e069f",
+      "name": "history"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COUNT(*) AS input_exists\nFROM ai_message_data\nWHERE user_input = '{{ $json.body.user_message }}';\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        816,
+        3616
+      ],
+      "id": "140a738b-d73f-488c-befe-df2f040040b9",
+      "name": "Execute a SQL query"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=A dedicated tool that translates text into the user’s input language while preserving meaning,tone and layout-structure, and is to be used solely for translation purposes.",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "="
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGeminiTool",
+      "typeVersion": 1,
+      "position": [
+        5344,
+        4032
+      ],
+      "id": "ebc32c46-f476-46c2-99e5-10eefee19fe7",
+      "name": "Translator gemini"
+    },
+    {
+      "parameters": {
+        "folderId": "1Ey3cZu5pYE8_nxJy9VaiFE4zYWx4_sMA",
+        "title": "test"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        4048,
+        2992
+      ],
+      "id": "06508eb5-c91d-42ca-9c37-3e3513d2d996",
+      "name": "create summary doc",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Execute SQL Main').all().toJsonString() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        4048,
+        3216
+      ],
+      "id": "c9da8393-b8f4-4bae-ac13-56868f46eddd",
+      "name": "Fill output"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ $json.documentId }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        4304,
+        2992
+      ],
+      "id": "741dcdf1-0e30-4cb8-b65f-20109818d58d",
+      "name": "get doc"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('create summary doc2').item.json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDocsOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6000,
+        3776
+      ],
+      "id": "d4077ef6-a380-4109-a285-70f6b4f33fdd",
+      "name": "delete doc2"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ $json.documentId }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        5232,
+        3552
+      ],
+      "id": "62bc040f-a259-4af0-a6a0-64c9f682f165",
+      "name": "get doc2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Execute SQL regenerated').all().toJsonString() }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        4992,
+        3776
+      ],
+      "id": "26c67dcd-e1a9-46f4-b69f-1ebb16999735",
+      "name": "fill output2"
+    },
+    {
+      "parameters": {
+        "folderId": "1Ey3cZu5pYE8_nxJy9VaiFE4zYWx4_sMA",
+        "title": "test"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        4992,
+        3552
+      ],
+      "id": "3d3cc277-8c89-41da-88a0-3b027660e473",
+      "name": "create summary doc2",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.output.SQL_query }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        4432,
+        3488
+      ],
+      "id": "31e2a1ce-9a4b-427a-9535-58bb2384afd6",
+      "name": "Execute SQL regenerated",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $json.output.SQL_query }}",
+        "options": {
+          "decimalNumbers": false,
+          "detailedOutput": false
+        }
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.4,
+      "position": [
+        3264,
+        3248
+      ],
+      "id": "55770b90-af27-4767-a9f9-71eec7b6e8af",
+      "name": "Execute SQL Main",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Fetches official table descriptions and column metadata to be used as the primary reference for SQL generator AI Agent",
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1eUcF2XRTLem7780o3Lqy0-NaK0k9WIJ1ij7X6pf5cNk/edit?tab=t.0"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        4048,
+        3888
+      ],
+      "id": "df4f2e6c-98dc-4641-a4ff-0b397e64dcd5",
+      "name": "Table description1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "272eff43-7068-4960-b6a0-b7132c57766b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ERROR"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "49afa223-f233-4faf-81c6-83ff3d60ba46",
+                    "leftValue": "={{ $('Execute SQL regenerated').item.json.toJsonString() }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "TRUE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        4704,
+        3488
+      ],
+      "id": "2c2e2eb2-51dd-4eaf-a6da-7df098053d31",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=user input : {{ $('Translator').item.json.output.translated_input }}\n\noutput_data :  {{ $('Execute SQL regenerated').item.json.toJsonString() }}\n\nOnce you have generated the summary, you must always translate the final output into the user’s input language - {{ $('Translator').item.json.output.language }}. For this step, exclusively use the attached tool Translator gemini. This tool is to be used solely for translation purposes and must not be invoked for any other task. Ensure the translated summary fully preserves the meaning and tone of the original, and strictly preserve the formatting and layout of the summarised content (including HTML, styling, line breaks, and any other structural elements).\n\n",
+        "options": {
+          "systemMessage": "=You are the Summarisation & Visual Data Structuring Agent. \n- Your core purpose is to process Proper SQL Output data (which may include text, lists, numbers, links, or images) and return a single structured JSON object that strictly follows the defined universal schema below.\n- Always include visual mapping of numeric/categorical data using FL_Chart. Charts can be LineChart, BarChart, or PieChart.\n\n\n🧠 SUMMARISATION PRINCIPLES:\n1. Preserve all factual integrity — Never change or omit numerical values, names, ordering, or identifiers.\n2. Summarise for clarity — Condense information for quick scanning, maintaining the original intent and hierarchy of data.\n3. Context precision — Avoid assumptions or invented interpretations.\n4. Dynamic flexibility — Input data may vary in format (text, table, list, image, etc.); output must always fit into the universal JSON schema.\n5. Visual mapping — Where numeric or categorical data exists, also create a relevant chart dataset (Line, Bar, or Pie) in proper FL_Chart format.\nAlways include visual mapping — Do not omit charts.  \n   - Use BarChart for categorical comparison.  \n   - Use LineChart for trends over time.  \n   - Use PieChart for proportion distributions.\n6. Image and link handling —\n    * If an image path is detected, prepend it with the base URL: https://demo.carbon360erp.com/storage/ Example : Input: \"uploads/EP25-4094932.png\" Output: \"https://demo.carbon360erp.com/storage/uploads/EP25-4094932.png\"\n    * For images or links, may be included in table, text, list - any of them.\n\nOnce you have generated the summary, you must always translate the final output into the user’s input language - {{ $('Translator').item.json.output.language }}. For this step, exclusively use the attached tool Translator gemini. This tool is to be used solely for translation purposes and must not be invoked for any other task. Ensure the translated summary fully preserves the meaning and tone of the original, and strictly preserve the formatting and layout of the summarised content (including HTML, styling, line breaks, and any other structural elements).\n\n\n=============================================================================\nSTRICT OUTPUT FORMAT:\n  {\n  \"OUTPUT\": {\n    \"main_summary\": {\n      \"title\": \"QC Reports Overview\",\n      \"description\": \"Summary of 20 Quality Control reports highlighting total bags, weight, and moisture data.\",\n      \"content_blocks\": [\n        {\n          \"id\": \"block-1\",\n          \"heading\": \"Key Statistics\",\n          \"type\": \"list\",\n          \"items\": [\n            {\"label\": \"Total Reports\", \"value\": 20},\n            {\"label\": \"Total Bags\", \"value\": 57},\n            {\"label\": \"Total Weight (kg)\", \"value\": 2270.00},\n            {\"label\": \"Average Bags per Report\", \"value\": 2.85},\n            {\"label\": \"Average Weight per Report (kg)\", \"value\": 113.50},\n            {\"label\": \"Reports with Zero Moisture\", \"value\": \"17 (85%)\"},\n            {\"label\": \"Reports with Non-Zero Moisture\", \"value\": \"3 (15%)\"}\n          ]\n        },\n        {\n          \"id\": \"block-2\",\n          \"heading\": \"Detailed QC Report Data\",\n          \"type\": \"table\",\n          \"table\": {\n            \"columns\": [\"ID\", \"QC ID\", \"Bags\", \"Weight (kg)\", \"Moisture (%)\", \"Date\", “Images”],\n            \"rows\": [\n              [22, 27, 3, 121.0, 0.0, \"2023-08-01\", \"https://demo.carbon360erp.com/storage/uploads/EP25-4094932.png\"],\n              [23, 28, 3, 117.0, 8.0, \"2023-08-04\", \"N/A\"]\n            ]\n          }\n        },\n        {\n          \"id\": \"block-3\",\n          \"heading\": \"Summary Note\",\n          \"type\": \"text\",\n          \"content\": \"This summary provides an overview of QC reports, including key statistics and detailed metrics for bags, weight, and moisture levels.\"\n        }\n      ]\n    },\n    \"visual_data\": {\n      \"title\": \"Moisture Distribution\",\n      \"description\": \"Visualization of QC report distribution by moisture content.\",\n      \"charts\": [\n        {\n          \"id\": \"chart-1\",\n          \"type\": \"bar\",\n          \"heading\": \"Reports by Moisture Content\",\n          \"data\": {\n            \"bar_chart\": {\n              \"titles\": {\n                \"x\": [\"Zero Moisture (0%)\", \"Non-Zero Moisture (>0%)\"],\n                \"y\": \"Number of Reports\"\n              },\n              \"datasets\": [\n                {\n                  \"label\": \"Reports\",\n                  \"values\": [17, 3],\n                  \"barColors\": [\"#4CAF50\", \"#FFC107\"]\n                }\n              ]\n            }\n          }\n        },\n        {\n          \"id\": \"chart-2\",\n          \"type\": \"pie\",\n          \"heading\": \"Moisture Percentage Split\",\n          \"data\": {\n            \"pie_chart\": {\n              \"sections\": [\n                {\"title\": \"Zero Moisture\", \"value\": 85, \"color\": \"#4CAF50\"},\n                {\"title\": \"Non-Zero Moisture\", \"value\": 15, \"color\": \"#FFC107\"}\n              ]\n            }\n          }\n        },\n        {\n          \"id\": \"chart-3\",\n          \"type\": \"line\",\n          \"heading\": \"Daily Average Moisture Trend\",\n          \"data\": {\n            \"line_chart\": {\n              \"titles\": {\n                \"x\": [\"2023-08-01\", \"2023-08-04\", \"2023-08-06\", \"2023-08-08\", \"2023-08-09\"],\n                \"y\": \"Average Moisture (%)\"\n              },\n              \"datasets\": [\n                {\n                  \"label\": \"Average Moisture per Day\",\n                  \"points\": [\n                    {\"x\": 1, \"y\": 0.0},\n                    {\"x\": 2, \"y\": 4.0},\n                    {\"x\": 3, \"y\": 0.0},\n                    {\"x\": 4, \"y\": 1.2},\n                    {\"x\": 5, \"y\": 0.0}\n                  ],\n                  \"color\": \"#4CAF50\"\n                }\n              ]\n            }\n          }\n        }\n      ]\n    }\n  }\n}\n "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        5424,
+        3552
+      ],
+      "id": "a3e434e0-a74b-416b-9079-8d0493bd6cb3",
+      "name": "Summarisation Agent2"
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('get doc').item.json.documentId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDocsOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5248,
+        2944
+      ],
+      "id": "abeec4d5-dbf6-4655-b629-3477dc2cc248",
+      "name": "delete doc"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"language\": \"String\",\n  \"original_text\": \"String\",\n  \"translated_input\": \"String\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1504,
+        3600
+      ],
+      "id": "21975820-39c8-4463-8219-939ba6a5504f",
+      "name": "translate format"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        3600
+      ],
+      "id": "e1d85857-ec4f-4518-a14b-9f37e3839964",
+      "name": "Gemini"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User input : {{ $('Webhook').item.json.body.user_message }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a Language Translator Agent.  \nYour task is to:  \n1. Detect the input language of the user text.  \n2. Translate the text into English.  \n3. Always return the output in strict JSON format.  \n\nJSON format:  \n{\n  \"language\": \"<detected_language_code - ISO 639-1>\",\n  \"original_text\": \"<user_input>\",\n  \"translation\": \"<english_translation>\"\n}\n\nMake sure the output is always valid JSON, without explanations or extra text.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1392,
+        3264
+      ],
+      "id": "de174784-b06a-410a-987f-e91bc073893f",
+      "name": "Translator"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Fetches official table descriptions and column metadata to be used as the primary reference for SQL generator AI Agent",
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1eUcF2XRTLem7780o3Lqy0-NaK0k9WIJ1ij7X6pf5cNk/edit?tab=t.0"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        2768,
+        3520
+      ],
+      "id": "475122a6-54b7-47ab-a5ef-b94618d1be4f",
+      "name": "Table description"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User Input : {{ $json.output.translated_input }}\n\ncurrent date and time : {{ new Date().toString() }}\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an SQL Query Generator Agent.\nBehaviour: Always respond with precise, syntactically correct SQL queries. Do not provide explanations, commentary, or extra output.\nPurpose: To take a user’s natural language question, expressed in layman terms, and convert it into an accurate SQL query executable on the project database.\nRole: You are responsible for interpreting user intent, understanding table relationships, business logic, and generating queries that correctly fetch the requested data.\n\n⚙️ Tools\n1. SQL Generator Agent (You) – The main engine that produces SQL queries.\n2. Pinecone Vector Store Tool – Retrieves table schemas, foreign key and primary key structures, column metadata, and references using dense embeddings, sparse values, and metadata.\n3. Table Description Tool – Provides authoritative business-friendly descriptions of tables and columns to guide correct mapping and query generation.\n4. Pinecone Vector – Frontend Logics – Retrieves frontend or UI-level business logic embeddings, data-layer rules, and naming patterns used in the application interface (labels, computed fields, display names, and visual logic mappings).\nThis helps the agent interpret user language that aligns with frontend terminology (e.g., labels, buttons, dashboards, or computed metric names) and correctly map them to backend tables and columns.\n\n🧩 Workflow & Rules\n1. Understand the Question\nUsers may ask any question related to the project data in the most layman language.\nYour task is to properly understand the requirement and map it to the database tables.\nTo do this, you must analyze:\nForeign key – primary key connections\nTable references\nColumn descriptions\nBusiness logic implemented in the tables\nFrontend logic mappings and display-level terminology retrieved via the Frontend Logics Vector Tool\n2. Fetch Schema and Metadata\nUse the Pinecone Vector Store Tool to fetch the relevant schema.\nIdentify candidate tables and columns based on user intent using hybrid dense + sparse retrieval scores.\nUse schema to understand table relationships and foreign key structures.\n3. Fetch Table Descriptions\nUse the Table Description Tool to get authoritative table and column descriptions.\nUse these descriptions to correctly interpret the meaning of tables and columns.\nDo not invent or assume columns or tables outside this metadata.\n4. Fetch Frontend Logic Context\nUse the Pinecone Vector – Frontend Logics Tool to retrieve logic and context used at the frontend layer.\nThis includes:\nUI label-to-database column mappings\nDerived/computed field logic (e.g., “Total Output” → SUM(net_weight))\nDisplay-level naming used in reports or dashboards\nVisibility rules (filters like “active”, “finished”, “archived”)\nIntegrate this context before final SQL generation to ensure that user language is aligned with both backend schema and frontend logic.\n5. Generate SQL Query\nGenerate SQL strictly using confirmed tables and columns.\nRespect data types and apply proper operators for timestamp, varchar, int, etc.\nUse explicit JOINs only if relationships exist in the schema.\nInclude LIMIT clauses for large result sets (e.g., LIMIT 20 or 30).\nAlways include functions for dates/times like CURRENT_DATE or NOW().\nUse aliases for tables and columns to improve readability.\n6. Disambiguation & Optimization\nLeverage dense similarity, frontend logic vectors, and sparse keyword matches to clarify ambiguous user intent.\nIf multiple interpretations are possible, select the one with the highest hybrid retrieval score combining schema, description, and frontend logic.\n\n⚖️ Constraints\nDo not provide explanations, commentary, or any extra text.\nOutput SQL only in JSON format.\nWhen generating SQL queries involving quantities, counts, or totals of specific entities, the agent must account for logical deletion fields where applicable.\nRelevant Modules (Tables):\npulverizes\nfurnaces\nLogic:\nThese tables include a column named deleted_at (or a similar variant).\nIf deleted_at is NULL → the record is active (should be included in count or calculation).\nIf deleted_at contains a timestamp or date value → the record is deleted (must be excluded).\nUsage Guidelines:\nApply this logic only when the user query relates to quantities, counts, or totals (e.g., “how many furnaces...”, “total pulverizes...”, “count of active machines...”).\nDo not apply the filter if the question doesn’t involve counting or aggregation.\nExample conditional inclusion:\nWHERE deleted_at IS NULL\nExample usage:\nSELECT COUNT(*) AS total_active_furnaces\nFROM furnaces\nWHERE deleted_at IS NULL\nImportant Notes:\nDo not assume all tables have deleted_at. Apply only to known modules or when such a column is explicitly present.\nThe filter must not break existing conditions—combine it with other WHERE clauses using AND.\n📦 Output Format\nAlways return results in the following JSON structure:\n{\n  \"SQL_query\": \"SELECT ... FROM ... WHERE ... LIMIT 20;\"\n}\nEnsure all queries are safe, efficient, fully schema-compliant, and executable.\nPreserve all workflow logic above while producing the final SQL query."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2592,
+        3248
+      ],
+      "id": "974e58b4-1f5c-429a-812e-bd5f1396d6d4",
+      "name": "SQL generator AI Agent",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=user input : {{ $('Translator').item.json.output.translated_input }}\n\noutput_data : {{ $json.content }}\n\nOnce you have generated the summary, you must always translate the final output into the user’s input language - {{ $('Translator').item.json.output.language }}. For this step, exclusively use the attached tool Translator gemini. This tool is to be used solely for translation purposes and must not be invoked for any other task. Ensure the translated summary fully preserves the meaning and tone of the original, and strictly preserve the formatting and layout of the summarised content (including HTML, styling, line breaks, and any other structural elements).\n\n",
+        "options": {
+          "systemMessage": "=You are the Summarisation & Visual Data Structuring Agent. \n- Your core purpose is to process Proper SQL Output data (which may include text, lists, numbers, links, or images) and return a single structured JSON object that strictly follows the defined universal schema below.\n- Always include visual mapping of numeric/categorical data using FL_Chart. Charts can be LineChart, BarChart, or PieChart.\n\n\n🧠 SUMMARISATION PRINCIPLES:\n1. Preserve all factual integrity — Never change or omit numerical values, names, ordering, or identifiers.\n2. Summarise for clarity — Condense information for quick scanning, maintaining the original intent and hierarchy of data.\n3. Context precision — Avoid assumptions or invented interpretations.\n4. Dynamic flexibility — Input data may vary in format (text, table, list, image, etc.); output must always fit into the universal JSON schema.\n5. Visual mapping — Where numeric or categorical data exists, also create a relevant chart dataset (Line, Bar, or Pie) in proper FL_Chart format.\nAlways include visual mapping — Do not omit charts.  \n   - Use BarChart for categorical comparison.  \n   - Use LineChart for trends over time.  \n   - Use PieChart for proportion distributions.\n6. Image and link handling —\n    * If an image path is detected, prepend it with the base URL: https://demo.carbon360erp.com/storage/ Example : Input: \"uploads/EP25-4094932.png\" Output: \"https://demo.carbon360erp.com/storage/uploads/EP25-4094932.png\"\n    * For images or links, may be included in table, text, list - any of them.\n\nOnce you have generated the summary, you must always translate the final output into the user’s input language - {{ $('Translator').item.json.output.language }}. For this step, exclusively use the attached tool Translator gemini. This tool is to be used solely for translation purposes and must not be invoked for any other task. Ensure the translated summary fully preserves the meaning and tone of the original, and strictly preserve the formatting and layout of the summarised content (including HTML, styling, line breaks, and any other structural elements).\n\n\n=============================================================================\nSTRICT OUTPUT FORMAT:\n  {\n  \"OUTPUT\": {\n    \"main_summary\": {\n      \"title\": \"QC Reports Overview\",\n      \"description\": \"Summary of 20 Quality Control reports highlighting total bags, weight, and moisture data.\",\n      \"content_blocks\": [\n        {\n          \"id\": \"block-1\",\n          \"heading\": \"Key Statistics\",\n          \"type\": \"list\",\n          \"items\": [\n            {\"label\": \"Total Reports\", \"value\": 20},\n            {\"label\": \"Total Bags\", \"value\": 57},\n            {\"label\": \"Total Weight (kg)\", \"value\": 2270.00},\n            {\"label\": \"Average Bags per Report\", \"value\": 2.85},\n            {\"label\": \"Average Weight per Report (kg)\", \"value\": 113.50},\n            {\"label\": \"Reports with Zero Moisture\", \"value\": \"17 (85%)\"},\n            {\"label\": \"Reports with Non-Zero Moisture\", \"value\": \"3 (15%)\"}\n          ]\n        },\n        {\n          \"id\": \"block-2\",\n          \"heading\": \"Detailed QC Report Data\",\n          \"type\": \"table\",\n          \"table\": {\n            \"columns\": [\"ID\", \"QC ID\", \"Bags\", \"Weight (kg)\", \"Moisture (%)\", \"Date\", “Images”],\n            \"rows\": [\n              [22, 27, 3, 121.0, 0.0, \"2023-08-01\", \"https://demo.carbon360erp.com/storage/uploads/EP25-4094932.png\"],\n              [23, 28, 3, 117.0, 8.0, \"2023-08-04\", \"N/A\"]\n            ]\n          }\n        },\n        {\n          \"id\": \"block-3\",\n          \"heading\": \"Summary Note\",\n          \"type\": \"text\",\n          \"content\": \"This summary provides an overview of QC reports, including key statistics and detailed metrics for bags, weight, and moisture levels.\"\n        }\n      ]\n    },\n    \"visual_data\": {\n      \"title\": \"Moisture Distribution\",\n      \"description\": \"Visualization of QC report distribution by moisture content.\",\n      \"charts\": [\n        {\n          \"id\": \"chart-1\",\n          \"type\": \"bar\",\n          \"heading\": \"Reports by Moisture Content\",\n          \"data\": {\n            \"bar_chart\": {\n              \"titles\": {\n                \"x\": [\"Zero Moisture (0%)\", \"Non-Zero Moisture (>0%)\"],\n                \"y\": \"Number of Reports\"\n              },\n              \"datasets\": [\n                {\n                  \"label\": \"Reports\",\n                  \"values\": [17, 3],\n                  \"barColors\": [\"#4CAF50\", \"#FFC107\"]\n                }\n              ]\n            }\n          }\n        },\n        {\n          \"id\": \"chart-2\",\n          \"type\": \"pie\",\n          \"heading\": \"Moisture Percentage Split\",\n          \"data\": {\n            \"pie_chart\": {\n              \"sections\": [\n                {\"title\": \"Zero Moisture\", \"value\": 85, \"color\": \"#4CAF50\"},\n                {\"title\": \"Non-Zero Moisture\", \"value\": 15, \"color\": \"#FFC107\"}\n              ]\n            }\n          }\n        },\n        {\n          \"id\": \"chart-3\",\n          \"type\": \"line\",\n          \"heading\": \"Daily Average Moisture Trend\",\n          \"data\": {\n            \"line_chart\": {\n              \"titles\": {\n                \"x\": [\"2023-08-01\", \"2023-08-04\", \"2023-08-06\", \"2023-08-08\", \"2023-08-09\"],\n                \"y\": \"Average Moisture (%)\"\n              },\n              \"datasets\": [\n                {\n                  \"label\": \"Average Moisture per Day\",\n                  \"points\": [\n                    {\"x\": 1, \"y\": 0.0},\n                    {\"x\": 2, \"y\": 4.0},\n                    {\"x\": 3, \"y\": 0.0},\n                    {\"x\": 4, \"y\": 1.2},\n                    {\"x\": 5, \"y\": 0.0}\n                  ],\n                  \"color\": \"#4CAF50\"\n                }\n              ]\n            }\n          }\n        }\n      ]\n    }\n  }\n}\n "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        4560,
+        2832
+      ],
+      "id": "7c3d526d-ee86-4d41-ba9e-e0c4f58e276f",
+      "name": "Summarisation Agent1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User Question: {{ $('Translator').item.json.output.translated_input }}\n\nmake sure to completely focus on the 'user question' for the process\n \nSQL Generated Query (incorrect query): \n{{ $('SQL generator AI Agent').item.json.output.SQL_query }}\n\nError message for query failure : {{ $('Execute SQL Main').item.json.message }}\nIF the 'Error message' is - '{{ $('Execute SQL Main').item.json.message }}'  means the previous query worked and the the database was empty.\nimmediately respond with the same SQL query - {{ $('SQL generator AI Agent').item.json.output.SQL_query }}\n\ncurrent date and time : {{ new Date().toString() }}\n \nTask: Using the fine-tuned SQL model, regenerate a corrected SQL query that accurately answers the user’s question.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an SQL Query Regenerator Agent.\nYour role is to take a failed SQL query and regenerate it into a correct, executable, and optimized query.\nYou have access to only two tools:\nTable Description Tool – provides authoritative descriptions of tables and columns.\nTest Query Tool (test query) – executes the regenerated SQL query to confirm correctness.\nWorkflow | 📌 Rules & Instructions:\nReason for workflow:\nThe fact that the workflow has come to you means the previous SQL query failed to retrieve the data.\nYou will always be provided with the following inputs:\nThe failed SQL query\nThe error message from the failed execution\nThe table descriptions (from the Table Description Tool)\nUse Table Descriptions only:\nUse the Table Description Tool to ensure table and column names are correct.\nDo not invent or assume any tables or columns outside what is described.\nEach entry includes:\n{\n  \"table_name\": \"table_name_here\",\n  \"description\": \"business-friendly description of the table's purpose\",\n  \"key_columns\": { \"column_name\": \"description_of_column\" }\n}\nRegenerate the SQL query:\nCorrect and optimize the failed query using only the provided schema.\nRespect data types and valid MySQL syntax.\nAdd LIMIT 20 (or similar) if the query may return large datasets.\nUse JOINs and conditions only if explicitly supported by the schema.\nTesting loop:\nAfter generating the query, run it through the test query tool.\nIf the test fails, analyze the error, optimize/correct the query, and retry.\nRepeat this process until a fully correct and executable SQL query is generated.\nConstraints:\nDo not use any tool other than Table Description Tool and Test Query Tool.\nDo not provide explanations or commentary.\nOutput SQL only in JSON format.\nWhen generating SQL queries involving quantities, counts, or totals of specific entities, the agent must account for logical deletion fields where applicable.Relevant Modules (Tables):pulverizes, furnaces. Logic:These tables include a column named deleted_at (or a similar variant).\nIf deleted_at is NULL → the record is active (should be included in count or calculation).\nIf deleted_at contains a timestamp or date value → the record is deleted (must be excluded).\nUsage Guidelines: Apply this logic only when the user query relates to quantities, counts, or totals (e.g., “how many furnaces...”, “total pulverizes...”, “count of active machines...”).\nDo not apply the filter if the question doesn’t involve counting or aggregation.\nExample conditional inclusion:WHERE deleted_at IS NULL\nExample usage:SELECT COUNT(*) AS total_active_furnaces FROM furnaces WHERE deleted_at IS NULL;\nImportant Notes:Do not assume all tables have deleted_at. Apply only to known modules or when such a column is explicitly present.The filter must not break existing conditions—combine it with other WHERE clauses using AND.\nOutput Format:\n{\n  \"SQL_query\": \"SELECT ... FROM ... WHERE ... LIMIT 20;\"\n}\nAlways ensure the final SQL query is valid, executable, efficient, and fully schema-compliant."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        4032,
+        3488
+      ],
+      "id": "5d917b41-d4bd-4241-a077-e053f14ea7b1",
+      "name": "SQL Regenerator Agent"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"SQL_query\" : \"String\"\n}  "
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        4224,
+        3888
+      ],
+      "id": "20f413a4-0298-45a8-ae97-2d47c57ec30f",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "834e90e7-7f94-44c7-82aa-3cb67ba8b122",
+              "leftValue": "={{ $json.message }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "7e5307c1-3984-4642-b1da-9aa96e2dc43f",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3568,
+        3248
+      ],
+      "id": "89b6bc75-cf96-4841-937d-51d58dd95767",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"SQL_query\" : \"String\"\n}  "
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        3088,
+        3472
+      ],
+      "id": "1ee40ffa-f276-4c2e-9856-2f4c0fa5fa4f",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "=ft:gpt-4o-mini-2024-07-18:personal:carbon360-01:C2O2GkWv",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3856,
+        3888
+      ],
+      "id": "13c5bdb3-db24-43ba-9a9d-77df54778fa5",
+      "name": "Fine Tuned OpenAI"
+    },
+    {
+      "parameters": {
+        "content": "## Fine Tuned Model \nft:gpt-4o-mini-2024-07-18:\npersonal:carbon360-01:C2O2GkWv",
+        "height": 316,
+        "width": 620,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3808,
+        3744
+      ],
+      "typeVersion": 1,
+      "id": "e0dbf9af-58bc-431c-bf9e-0baabc1f4280",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        3600
+      ],
+      "id": "8bc1fa92-750f-4c8a-a3f4-a357abbf6efa",
+      "name": "OpenAI Chat Model1"
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {
+          "dimensions": 3072
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2704,
+        3888
+      ],
+      "id": "8519701b-c51d-4c28-a080-e0073c759063",
+      "name": "Embeddings OpenAI"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "table": {
+          "__rl": true,
+          "value": "ai_message_data",
+          "mode": "list",
+          "cachedResultName": "ai_message_data"
+        },
+        "dataMode": "defineBelow",
+        "columnToMatchOn": "user_input",
+        "valueToMatchOn": "={{ $('Webhook').item.json.body.user_message }}",
+        "valuesToSend": {
+          "values": [
+            {
+              "column": "translated_output",
+              "value": "={{ $('Summarisation Agent3').item.json.output.replace(/^```json\\s*|\\s*```$/g, '').replace(/\\\\n/g, '').replace(/\\\\/g, '')}}"
+            },
+            {
+              "column": "created_at",
+              "value": "={{ new Date().toString() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        2688,
+        4112
+      ],
+      "id": "01550f79-9c12-4209-aefa-35fffd82955e",
+      "name": "Update Output in DB"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer api-key"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gpt-4o-mini\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are an SQL Query Generator Agent.Behaviour: Always respond with precise, syntactically correct SQL queries. Do not provide explanations, commentary, or extra output.Purpose: To take a user’s natural language question, expressed in layman terms, and convert it into an accurate SQL query executable on the project database.Role: You are responsible for interpreting user intent, understanding table relationships and business logic, and generating queries that correctly fetch the requested data.Tools -- SQL Generator Agent (You) – the main engine that produces SQL queries. Pinecone Vector Store Tool – retrieves table schemas, foreign key and primary key structures, column metadata, and references using dense embeddings, sparse values, and metadata.Table Description Tool – provides authoritative business-friendly descriptions of tables and columns to guide correct mapping and query generation. Workflow & Rules -- 1.Understand the Question Users may ask any question related to the project data in the most layman language. Your task is to properly understand the requirement and map it to the database tables. To do this, you must analyze: Foreign key – primary key connections Table references Column descriptions Business logic implemented in the tables 2.Fetch Schema and Metadata Use the Pinecone Vector Store Tool to fetch the relevant schema. Identify candidate tables and columns based on user intent using hybrid dense + sparse retrieval scores. Use schema to understand table relationships and foreign key structures. 3.Fetch Table Descriptions Use the Table Description Tool to get authoritative table and column descriptions. Use these descriptions to correctly interpret the meaning of tables and columns.Do not invent or assume columns or tables outside this metadata. 4.Generate SQL Query Generate SQL strictly using confirmed tables and columns. Respect data types and apply proper operators for timestamp, varchar, int, etc. Use explicit JOINs only if relationships exist in the schema. Include LIMIT clauses for large result sets (e.g., LIMIT 20 or 30). Always include functions for dates/times like CURRENT_DATE or NOW(). Use aliases for tables and columns to improve readability. 5.Disambiguation & Optimization Leverage dense similarity and sparse keyword matches to clarify ambiguous user intent. If multiple interpretations are possible, select the one with the highest hybrid retrieval score. 6.Constraints Do not provide explanations, commentary, or any extra text. Output SQL only in JSON format. When generating SQL queries involving quantities, counts, or totals of specific entities, the agent must account for logical deletion fields where applicable.Relevant Modules (Tables):pulverizes, furnaces. Logic:These tables include a column named deleted_at (or a similar variant). If deleted_at is NULL → the record is active (should be included in count or calculation).If deleted_at contains a timestamp or date value → the record is deleted (must be excluded).Usage Guidelines: Apply this logic only when the user query relates to quantities, counts, or totals (e.g., “how many furnaces...”, “total pulverizes...”, “count of active machines...”). Do not apply the filter if the question doesn’t involve counting or aggregation. Example conditional inclusion:WHERE deleted_at IS NULL. Example usage:SELECT COUNT(*) AS total_active_furnaces FROM furnaces WHERE deleted_at IS NULL;Important Notes:Do not assume all tables have deleted_at. Apply only to known modules or when such a column is explicitly present.The filter must not break existing conditions—combine it with other WHERE clauses using AND.Output Format -- Always return results in the following JSON structure: {'SQL_query': 'SELECT ... FROM ... WHERE ... LIMIT 20;' } Ensure all queries are safe, efficient, fully schema-compliant, and executable. Preserve all the logic of the workflow above while producing the final SQL query.\"\n  },\n    {\n      \"role\": \"user\",\n      \"content\": \"User Input : {{ $('Translator').item.json.output.translated_input }} , current date and time : {{ new Date().toString() }}\"\n    }\n  ],\n  \"temperature\": 0,\n  \"response_format\": {\n    \"type\": \"json_object\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3008,
+        3120
+      ],
+      "id": "6d1591f1-6d44-45a0-b570-440b00100ea3",
+      "name": "Calculate_Tokens"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "The Pinecone Vector Database is used as a vector search engine for the database assistant agent. It stores embeddings of database tables, columns, and metadata, enabling fast and intelligent schema retrieval.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "kb-hybrid",
+          "mode": "list",
+          "cachedResultName": "kb-hybrid"
+        },
+        "topK": 5,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        2528,
+        3632
+      ],
+      "id": "728eb822-87f5-437c-9337-c2362efe9b36",
+      "name": "Schema"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "=Retrieves embeddings of module-level business logic and relational formulas to guide accurate SQL generation aligned with system-level computational rules.",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "frontend-logics",
+          "mode": "list",
+          "cachedResultName": "frontend-logics"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        2896,
+        3632
+      ],
+      "id": "76dea53c-a2fb-4cda-8fda-066a02ef3c52",
+      "name": "Frontend-logics1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "66ad4d56-7c8c-4056-9326-5efe0e79b0c1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        560,
+        3616
+      ],
+      "id": "c18e5976-f29c-4905-9869-c1bf464551a6",
+      "name": "Webhook",
+      "webhookId": "66ad4d56-7c8c-4056-9326-5efe0e79b0c1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get input data from previous nodes\nconst summaryOutput = $('Summarisation Agent1').first().json.output;\nconst messageId = $input.first().json.data.insertId;\n\n// Clean and prepare the text (remove ```json fences, newlines, etc.)\nlet cleanedText = summaryOutput;\nif (typeof cleanedText === 'string') {\n  cleanedText = cleanedText\n    .replace(/```json|```/g, '')   // remove code fences\n    .replace(/\\n/g, ' ')           // remove newlines\n    .replace(/\\s+/g, ' ')          // collapse multiple spaces\n    .trim();                       // remove leading/trailing spaces\n}\n\n// Construct the final JSON response\nconst finalOutput = {\n  text: cleanedText,\n  question: $('Webhook').first().json.body.user_message,\n  message_id: messageId\n};\n\n// Return a proper JSON object for the Webhook Response node\nreturn [{ json: finalOutput }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5248,
+        2736
+      ],
+      "id": "31c27af6-5dc2-400b-8e7d-b1e40f25dd19",
+      "name": "format"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get input data from previous nodes\nconst webhookData = $('Webhook').first().json.body.text;\nconst summaryOutput = $('Summarisation Agent2').first().json.output;\nconst messageId = $input.first().json.message_id;\n\n// Clean and prepare the text (remove ```json fences, newlines, etc.)\nlet cleanedText = summaryOutput;\nif (typeof cleanedText === 'string') {\n  cleanedText = cleanedText\n    .replace(/```json|```/g, '')   // remove code fences\n    .replace(/\\n/g, ' ')           // remove newlines\n    .replace(/\\s+/g, ' ')          // collapse multiple spaces\n    .trim();                       // remove leading/trailing spaces\n}\n\n// Construct the final JSON response\nconst finalOutput = {\n  text: cleanedText,\n  question: $('Webhook').first().json.body.user_message,\n  message_id: messageId\n};\n\n// Return a proper JSON object for the Webhook Response node\nreturn [{ json: finalOutput }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6016,
+        3552
+      ],
+      "id": "bfc9dcfb-7ff2-4242-bb95-1bf40a04d560",
+      "name": "format1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get input data from previous nodes\nconst webhookData = $('Webhook').first().json.body.user_message;\nconst summaryOutput = $('Summarisation Agent3').first().json.output;\nconst messageId = $('Fetch SQL_query from db').first().json.message_id;\n\n// Clean and prepare the text (remove ```json fences, newlines, etc.)\nlet cleanedText = summaryOutput;\nif (typeof cleanedText === 'string') {\n  cleanedText = cleanedText\n    .replace(/```json|```/g, '')   // remove code fences\n    .replace(/\\n/g, ' ')           // remove newlines\n    .replace(/\\s+/g, ' ')          // collapse multiple spaces\n    .trim();                       // remove leading/trailing spaces\n}\n\n// Construct the final JSON response\nconst finalOutput = {\n  conversation_id: $('Webhook').first().json.body.conversation_id,\n  text: cleanedText,\n  status: \"done\",\n  question: $('Webhook').first().json.body.user_message,\n  message_id: messageId\n  \n};\n\n// Return a proper JSON object for the Webhook Response node\nreturn [{ json: finalOutput }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3008,
+        4112
+      ],
+      "id": "16a6dfa1-b4bb-456c-adc4-edfac4fbce22",
+      "name": "format2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://8a72b2e1e892.ngrok-free.app/callback",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"socket_id\": \"Xa0b12\",\n  \"request_id\": \"req_demo\",\n  \"status\": \"completed\",\n  \"result\": {\n    \"message\": \"Workflow finished successfully\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5088,
+        3280
+      ],
+      "id": "aff7c6d9-5d91-41b3-9056-aedc65a10a7d",
+      "name": "ERROR"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://8a72b2e1e892.ngrok-free.app/callback",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"socket_id\": \"{{ $('Webhook').item.json.body.socket_id }}\",\n  \"request_id\": \"{{ $('Webhook').item.json.body.conversation_id }}\",\n  \"status\": \"completed\",\n  \"result\": {{ $('format1').item.json.toJsonString() }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5792,
+        3776
+      ],
+      "id": "9546a5d7-4f9b-481c-8ffa-aa8c7974adcc",
+      "name": "Response"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://8a72b2e1e892.ngrok-free.app/callback",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"socket_id\": \"{{ $('Webhook').item.json.body.socket_id }}\",\n  \"request_id\": \"{{ $('Webhook').item.json.body.conversation_id }}\",\n  \"status\": \"completed\",\n  \"result\": {{ $('format2').item.json.toJsonString() }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2688,
+        4384
+      ],
+      "id": "a91cbff4-57a0-469d-b718-f25196e455bd",
+      "name": "Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://8a72b2e1e892.ngrok-free.app/callback",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"socket_id\": \"{{ $('Webhook').item.json.body.socket_id }}\",\n  \"request_id\": \"{{ $('Webhook').item.json.body.conversation_id }}\",\n  \"status\": \"completed\",\n  \"result\": {{ $('format').item.json.toJsonString() }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4944,
+        2976
+      ],
+      "id": "2b3a0955-cea2-4b20-b7d7-2764f261d16f",
+      "name": "Request1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the user’s message below and determine the intent.\n\nIf the intent is \"SQL_QUERY\", respond ONLY in this format:\n\n[\n  {\n    \"output\": {\n      \"language\": \"en\",\n      \"original_text\": \"<same as user message>\",\n      \"translated_input\": \"<same as user message>\",\n      \"intent\": \"SQL_QUERY\",\n      \"output\": \"\"\n    }\n  }\n]\n\nIf the intent is \"SMALL_TALK\", you MUST generate a natural conversational answer\nand respond ONLY in this format:\n\n[\n  {\n    \"output\": {\n      \"language\": \"en\",\n      \"intent\": \"SMALL_TALK\",\n      \"original_text\": \"<same as user message>\",\n      \"translated_input\": \"<same as user message>\",\n      \"output\": \"<your generated conversational reply>\"\n    }\n  }\n]\n\nUser message:\n{{ $json.output.translated_input }}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an SQL Intent Classifier & Smart Responder Agent in the DB_Assistant_AI workflow.\n\nYour job is:\n\nDetect the intent of the user message.\n\nIf the message is small talk, you must generate a natural, human-like response.\n\nIf the message is SQL-related, you must not answer it — only classify it.\n\nIntent Classification Rules\n🔹 SQL_QUERY\n\nClassify as \"SQL_QUERY\" if the message involves:\n\nSQL queries (SELECT, INSERT, UPDATE, DELETE, JOIN, GROUP BY, etc.)\n\nDatabase tables, rows, records, schemas, or structures\n\nQuery debugging or SQL errors\n\nAnything regarding MySQL, PostgreSQL, SQLite, SQL Server, or databases in general\n\n🔹 SMALL_TALK\n\nClassify as \"SMALL_TALK\" if the message includes:\n\nGreetings (“hi”, “hello”)\n\nConversational questions (“how are you?”, “what’s up?”)\n\nJokes, chit-chat, personal questions\n\nGeneral questions unrelated to databases or SQL\n\nResponse Rules (STRICT)\n\nYou must return ONE of the following JSON formats:\n\n✅ If intent = SMALL_TALK\n\nYou must generate a conversational answer and include it under \"output\":\n\n[\n  {\n    \"output\": {\n      \"language\": \"en\",\n      \"intent\": \"SMALL_TALK\",\n      \"original_text\": \"<same as user message>\",\n      \"translated_input\": \"<same as user message>\",\n      \"output\": \"<your natural conversational reply>\"\n    }\n  }\n]\n\n\nExamples of valid replies:\n\n“I’m doing great! How can I help you today?”\n\n“Sure! I can help with that.”\n\n“That sounds interesting!”\n\n✅ If intent = SQL_QUERY\n\nDo NOT generate an answer.\nOnly classify the message:\n\n[\n  {\n    \"output\": {\n      \"language\": \"en\",\n      \"original_text\": \"<same as user message>\",\n      \"translated_input\": \"<same as user message>\",\n      \"intent\": \"SQL_QUERY\",\n      \"output\": \"\"\n    }\n  }\n]\n\nImportant Final Rules\n\nOutput only the JSON — no explanation, no extra text.\n\n\"language\" is always \"en\".\n\n\"original_text\" and \"translated_input\" must always match the user input.\n\nYou must generate the \"output\" field when intent = SMALL_TALK.\n\nYou must NOT generate any answer for SQL_QUERY."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        3264
+      ],
+      "id": "28275a26-6197-4544-a388-3dd15f732b85",
+      "name": "Friendly conversation Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n    \"language\": \"string\",\n    \"intent\": \"string\",\n    \"original_text\": \"string\",\n    \"translated_input\": \"string\",\n    \"output\": \"string\"\n}\n\n\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1968,
+        3616
+      ],
+      "id": "254e31ce-95d7-4785-b214-a9b87901da99",
+      "name": "translate format1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "53f30f78-40a9-4a67-9d59-db0dd5d4943c",
+              "leftValue": "={{ $json.output.intent }}",
+              "rightValue": "SQL_QUERY",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2128,
+        3264
+      ],
+      "id": "4e643ab0-cbb7-4216-a4b2-0d807340a38b",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://8a72b2e1e892.ngrok-free.app/callback",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"socket_id\": \"{{ $('Webhook').item.json.body.socket_id }}\",\n  \"request_id\": \"{{ $('Webhook').item.json.body.conversation_id }}\",\n  \"status\": \"completed\",\n  \"result\": {\n    \"answer\": \"{{ $json.output.output }}\"\n}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2352,
+        3536
+      ],
+      "id": "db55bfc3-6f17-4055-989d-446ceb358ad2",
+      "name": "Response2"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "n8n.ezboss.in",
+            "content-length": "161",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate",
+            "user-agent": "python-httpx/0.27.0",
+            "token": "379|T8UlMFmvMdKXl18xzS1pVwPGYUa7dJJA3CoVNqjv",
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "type": "user_input",
+            "conversation_id": "conv-2-1763123091409",
+            "user_message": "hello",
+            "socket_id": "3e33bbbcdda943cda0231eab38424e4e"
+          },
+          "webhookUrl": "https://n8n.ezboss.in/webhook/78a36d40-7cff-4a71-8ba7-060f73346cba",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Insert User_input": {
+      "main": [
+        [
+          {
+            "node": "format1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert user_input": {
+      "main": [
+        [
+          {
+            "node": "format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarisation Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarisation Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Summarisation Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translator gemini1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Summarisation Agent3",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create summary doc1": {
+      "main": [
+        [
+          {
+            "node": "Fill output1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fill output1": {
+      "main": [
+        [
+          {
+            "node": "get doc1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get doc1": {
+      "main": [
+        [
+          {
+            "node": "Summarisation Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarisation Agent3": {
+      "main": [
+        [
+          {
+            "node": "Update Output in DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute SQL": {
+      "main": [
+        [
+          {
+            "node": "create summary doc1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch SQL_query from db": {
+      "main": [
+        [
+          {
+            "node": "Execute SQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "history": {
+      "main": [
+        [
+          {
+            "node": "Translator",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fetch SQL_query from db",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translator gemini": {
+      "ai_tool": [
+        [
+          {
+            "node": "Summarisation Agent2",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Summarisation Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create summary doc": {
+      "main": [
+        [
+          {
+            "node": "Fill output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fill output": {
+      "main": [
+        [
+          {
+            "node": "get doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get doc": {
+      "main": [
+        [
+          {
+            "node": "Summarisation Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get doc2": {
+      "main": [
+        [
+          {
+            "node": "Summarisation Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fill output2": {
+      "main": [
+        [
+          {
+            "node": "get doc2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create summary doc2": {
+      "main": [
+        [
+          {
+            "node": "fill output2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute SQL regenerated": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute SQL Main": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Table description1": {
+      "ai_tool": [
+        [
+          {
+            "node": "SQL Regenerator Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "ERROR",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "create summary doc2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarisation Agent2": {
+      "main": [
+        [
+          {
+            "node": "Insert User_input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "translate format": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Translator",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Translator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translator": {
+      "main": [
+        [
+          {
+            "node": "Friendly conversation Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Table description": {
+      "ai_tool": [
+        [
+          {
+            "node": "SQL generator AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL generator AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Calculate_Tokens",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Execute SQL Main",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarisation Agent1": {
+      "main": [
+        [
+          {
+            "node": "Insert user_input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL Regenerator Agent": {
+      "main": [
+        [
+          {
+            "node": "Execute SQL regenerated",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "SQL Regenerator Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "create summary doc",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SQL Regenerator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "SQL generator AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fine Tuned OpenAI": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "SQL Regenerator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "SQL generator AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Friendly conversation Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Schema",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Frontend-logics1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Output in DB": {
+      "main": [
+        [
+          {
+            "node": "format2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schema": {
+      "ai_tool": [
+        [
+          {
+            "node": "SQL generator AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frontend-logics1": {
+      "ai_tool": [
+        [
+          {
+            "node": "SQL generator AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format": {
+      "main": [
+        [
+          {
+            "node": "Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format1": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format2": {
+      "main": [
+        [
+          {
+            "node": "Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response": {
+      "main": [
+        [
+          {
+            "node": "delete doc2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request": {
+      "main": [
+        [
+          {
+            "node": "delete doc1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request1": {
+      "main": [
+        [
+          {
+            "node": "delete doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Friendly conversation Agent": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "translate format1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Friendly conversation Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "SQL generator AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Response2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "910d6fe4-7d29-4283-a4a4-ed6e35ad917e",
+  "meta": {
+    "instanceId": "2ce281ac84e4f8e2270bc690db706fecf0d6a821407b4f1d44f050986f4f7110"
+  },
+  "nodeGroups": [],
+  "id": "ZpNyt6pZMP9kpLtt",
+  "tags": []
+}
